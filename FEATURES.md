@@ -1,117 +1,119 @@
-# NPUSim в Profiling Report
+# Возможности NPUSim в Profiling Report
 
-Проверено 11 декабря 2026 года на [Profiling Report](https://profiling-report.vercel.app/). Скачайте и распакуйте [npu-reports.zip](npu-reports.zip). В Profiling Report выберите **Open file…** и откройте указанный `.npu-rep` из папки `reports/`. Скриншоты сняты с английской локалью интерфейса. Команды, версии и логи приведены в [REPORTS.md](REPORTS.md).
+Руководство описывает, для чего нужны представления [Profiling Report](https://profiling-report.vercel.app/), как интерпретировать метрики и откуда берутся данные. По ссылкам в конце каждого раздела можно открыть скриншоты и найти соответствующий отчёт.
 
-В описаниях приведены имена таблиц и представлений SQLite после анализа. Внутри `.npu-rep` непустые наборы экспортируются в одноимённые CSV. События Timeline также экспортируются в `core_*_tracing_report_*.json`. Полоса на Timeline показывает интервал события, вертикальная отметка — момент события, ступенчатый график — состояние счётчика во времени.
+Названия таблиц и представлений относятся к SQLite после анализа. В `.npu-rep` непустые наборы экспортируются в одноимённые CSV, а события Timeline — в `core_*_tracing_report_*.json`. На Timeline полоса обозначает интервал, вертикальная отметка — момент события, ступенчатый график — состояние счётчика во времени.
 
 ## Основные возможности
 
 ### 1. Source / Assembly Viewer
 
-AXPY (`axpy.npu-rep`) → **Source** → **Source and SASS**. Слева исходный код, справа дизассемблированные инструкции с адресами в hex. Выбор строки помогает перейти к связанным инструкциям. **Instructions Executed** — число динамических выполнений, **Instruction Ticks** — сумма их длительностей в тиках симулятора. **Relative Time** — логарифмически нормированный вес по длительности. Например, у тяжёлой группы на скриншоте видны 1 833 выполнения, 16 858 тиков и 86%. Складывать значения **Relative Time** как доли wall-clock времени нельзя.
+Вкладка **Source** → **Source and SASS** связывает исходный код с дизассемблированными инструкциями. Слева показан исходник, справа — assembly с адресами в hex. Выбор строки помогает найти соответствующие инструкции и определить, какой участок кода затратил больше времени.
 
-Данные лежат в `SourceFiles`, `SourceLines`, `SourceInstructions`, `DebugInfo` и `ExecutedInstructions`. Агрегаты для столбцов доступны в `SourceLineMetrics` и `AsmMetrics`. Дополнительные столбцы используют `VectorUtilizations`, `UbBankConflictsCross` и данные SIMD stall sampling.
+**Instructions Executed** считает динамические выполнения. **Instruction Ticks** суммирует их длительности в тиках симулятора. **Relative Time** показывает логарифмически нормированный вес по длительности. Складывать эти веса как доли wall-clock времени нельзя.
 
-![Source и Assembly в AXPY](screenshots/01-source-assembly.png)
+Данные хранятся в `SourceFiles`, `SourceLines`, `SourceInstructions`, `DebugInfo` и `ExecutedInstructions`. Агрегаты доступны в `SourceLineMetrics` и `AsmMetrics`. Дополнительные столбцы используют `VectorUtilizations`, `UbBankConflictsCross` и данные SIMD stall sampling.
+
+Пример — [Elementwise AXPY](REPORTS.md#axpy) · [скриншот Source и Assembly](screenshots/01-source-assembly.png).
 
 ### 2. Roofline
 
-AXPY (`axpy.npu-rep`) → **Report statistics** → **Roofline**. По X отложена арифметическая интенсивность в операциях на байт, по Y — производительность в TOPS. Обе шкалы логарифмические. Наклонный участок потолка задаётся пиковой пропускной способностью памяти, горизонтальный — пиком вычислителя. Точка AXPY для SIMD/UB соответствует 39 000 операциям и 234 240 байтам, то есть 0,1665 оп/Б при 0,0935 TOPS. Сравнивать её следует с потолком того же типа вычислений, формата данных и пути памяти.
+**Report statistics** → **Roofline** показывает, какой аппаратный предел ограничивает достижимую производительность. По X отложена арифметическая интенсивность в операциях на байт, по Y — производительность в TOPS. Обе шкалы логарифмические. Точка соответствует измеренной работе. Наклонный участок потолка задаётся пиковой пропускной способностью памяти, горизонтальный — пиком вычислителя. Сравнивайте точку с потолком того же вычислительного блока, формата данных и пути памяти.
 
-Данные точки лежат в `RooflinePoints`, частота и охват ядер — в `RooflineMetadata`, вычислительные и bandwidth-потолки — в `RooflineComputePeaks` и `RooflineBandwidthPeaks`.
+Измеренные точки хранятся в `RooflinePoints`, частота и охват ядер — в `RooflineMetadata`, вычислительные и bandwidth-потолки — в `RooflineComputePeaks` и `RooflineBandwidthPeaks`.
 
-![Roofline и точка AXPY](screenshots/02-roofline.png)
+Пример — [Elementwise AXPY](REPORTS.md#axpy) · [скриншот Roofline](screenshots/02-roofline.png).
 
 ### 3. Speed-of-Light
 
-AXPY (`axpy.npu-rep`) → **Report statistics** → **Throughput** → **Speed Of Light (SOL) [%]**. В текущей сборке сайта для этого формата отчёта Cube и Vector берутся из доли активности вычислительных pipeline. Vector для AXPY равен 10,12% и подписан как 10%. Memory берётся из Roofline. Сайт усредняет пропускную способность с весом по длительности в пределах каждой пары «устройство–путь памяти» и показывает наибольшее отношение к пику. Для SIMD/UB AXPY это 561,55 / 50 353,92 GB/s ≈ 1,12%, на графике — 1%.
+**Report statistics** → **Throughput** → **Speed Of Light (SOL) [%]** сводит показатели вычислительных блоков и памяти в процентную шкалу. Для формата `.npu-rep`, описанного здесь, текущий UI показывает долю активности Cube и Vector из `PipeUtilizationHist`. Для Memory он усредняет пропускную способность с весом по длительности для каждой пары «вычислительный блок — путь памяти» и показывает наибольшее отношение к пику. Источники этого расчёта — `RooflinePoints` и `RooflineBandwidthPeaks`.
 
-Сайт использует `PipeUtilizationHist` для Cube/Vector и `RooflinePoints` с `RooflineBandwidthPeaks` для Memory. В пакете есть и отдельная таблица анализатора `SpeedOfLightData`. Она содержит для AXPY Cube 0%, Vector 7,57% и Memory 1,51%. Анализатор считает Cube и Vector по идеальному числу тактов для выполненной работы, а Memory — по собранным данным DDR и пиковому bandwidth. Эти значения в данном виде сайта не читаются из `SpeedOfLightData.csv`.
+NPUSim также экспортирует `SpeedOfLightData`. В ней Cube и Vector оцениваются по идеальному числу тактов для выполненной работы, а Memory — по собранным данным DDR и пиковому bandwidth. Разные методы расчёта могут давать разные проценты для одного отчёта.
 
-![Speed Of Light в отчёте AXPY](screenshots/03-speed-of-light.png)
+Пример — [Elementwise AXPY](REPORTS.md#axpy) · [скриншот Speed Of Light](screenshots/03-speed-of-light.png).
 
 ## Дорожки и анализ Timeline
 
 ### 4. AICore Utilization
 
-FALite v12 (`falite.npu-rep`) → **Timeline**, внизу группа **AICore utilization**. Полосы AIC, AIV0 и AIV1 показывают окно от первой до последней записанной инструкции каждого субядра. В FALite видны все три. В AIC, например, границы 3 787–11 595 тиков. Процент в аргументах события нормирует длину окна на интервал от первой до последней инструкции по всем записанным ядрам и субядрам. Внутри окна возможны простои.
+Группа **AICore utilization** на **Timeline** показывает окна активности AIC, AIV0 и AIV1. Полоса тянется от первой до последней записанной инструкции каждого субядра. Процент покрытия — отношение этого окна к интервалу от первой до последней инструкции по всем записанным ядрам и субядрам. Внутри окна возможны простои.
 
-Данные берутся из `ExecutedInstructions` и `CoreTypes` через представление `AiCoreOccupancy`. UI читает также отдельный `aicore_utilization.json`.
+Представление `AiCoreOccupancy` берёт границы из `ExecutedInstructions` и использует справочник `CoreTypes`. UI также читает `aicore_utilization.json`.
 
-![Окна AIC/AIV0/AIV1 и графики Sub-Core Utilization](screenshots/04-05-core-and-subcore-utilization.png)
+Пример — [Flash Attention Lite v12](REPORTS.md#falite-v12) · [скриншот AICore utilization](screenshots/04-05-core-and-subcore-utilization.png).
 
 ### 5. Sub-core Utilization
 
-FALite v12 (`falite.npu-rep`) → **Timeline** → **Sub-Core utilization**. Ступени показывают долю одновременно активных pipeline в AIC, AIV0 и AIV1. Для AIC анализатор учитывает Cube, FixP, MTE1 и MTE2, так что 50% соответствует двум активным pipeline из четырёх. Для AIV учитываются MTE2, MTE3 и PUSHQ, так что одна активная очередь даёт около 33%. Скриншот общий с AICore Utilization.
+Группа **Sub-Core utilization** на **Timeline** показывает, какая доля отслеживаемых pipeline активна одновременно в каждом субядре. Для AIC учитываются Cube, FixP, MTE1 и MTE2, так что 50% соответствует двум активным pipeline из четырёх. Для AIV учитываются MTE2, MTE3 и PUSHQ, так что одна активная очередь даёт около 33%.
 
-Данные лежат в `UnitUtilization` (`Tick`, `Util`, `CoreId`, `CoreTypeId`). При расчёте используются начало и конец инструкций из `ExecutedInstructions`.
+Результат хранится в `UnitUtilization` (`Tick`, `Util`, `CoreId`, `CoreTypeId`). Расчёт использует начало и конец инструкций из `ExecutedInstructions`.
+
+Пример — [Flash Attention Lite v12](REPORTS.md#falite-v12) · [скриншот Sub-Core utilization](screenshots/04-05-core-and-subcore-utilization.png).
 
 ### 6. Inter & Intra-core Pipe Dependencies
 
-MatMul + LeakyReLU с записью всех ядер (`mixed_sync_all.npu-rep`) → **Timeline**. Выбор инструкции рисует стрелку к связанному событию. Внутри ядра пара SET/WAIT связывает pipeline производителя и потребителя, например Cube → FixP. В режиме **FFTS Cross Core** стрелка связывает выставление флага с его ожиданием. Для глобального барьера № 11 на Core 0 видна пара FixP → Scalar, от 6,433 до 6,605 мкс. Разница между отметками — около 172 нс. На Core 16 в записи есть своя пара событий этого же барьера.
+Стрелки на **Timeline** связывают инструкции, участвующие в синхронизации, и помогают проследить, какое событие должен дождаться pipeline-потребитель. Внутри ядра пара SET/WAIT связывает pipeline производителя и потребителя. Связи **FFTS Cross Core** соединяют выставление флага с его ожиданием. Разница временных отметок на концах стрелки показывает, сколько времени прошло между этими событиями. Чтобы отличить ребро между физическими ядрами от локальной пары событий глобального барьера, сравните `CoreId` на его концах.
 
-Оба конца связи лежат в `PipeDependency` с общим `EventId`, типом связи в `CategoryId` и указателем конца в `FlowEnd`. Строки связываются с `ExecutedInstructions` по `ExecInstrId`. В трассе межъядерный барьер представлен локальными парами событий на Core 0 и Core 16. Выгрузка не содержит ребра между двумя разными `CoreId`: для обоих концов каждого из двух FFTS-рёбер идентификатор ядра совпадает. Инструкции `SET_INTRA_BLOCKI` и `WAIT_INTRA_BLOCKI` присутствуют в записи без `sync_id`, поэтому для них анализатор не построил отдельные рёбра.
+Оба конца лежат в `PipeDependency` с общим `EventId`. `CategoryId` задаёт тип связи, а `FlowEnd` отмечает конец. Строки связываются с `ExecutedInstructions` по `ExecInstrId`.
 
-![Внутриядерная связь Cube → FixP](screenshots/06-intra-core-dependency.png)
-
-![Запись FFTS Cross Core для глобального барьера](screenshots/06-pipe-dependencies.png)
+Пример — [MatMul + LeakyReLU](REPORTS.md#matmul--leakyrelu) · [внутриядерная связь](screenshots/06-intra-core-dependency.png) · [события FFTS](screenshots/06-pipe-dependencies.png).
 
 ### 7. Instruction Dispatch Events
 
-AXPY (`axpy.npu-rep`) → **Timeline** → `AIV0_PUSHQ_DISPATCH`. Маркер фиксирует момент выдачи инструкции. Начало полосы исполнения показывает, когда pipeline приступил к ней. Например, VF выдана на 3,675 мкс и начала исполняться на 4,924 мкс. Разница около 1,25 мкс включает ожидание до начала исполнения.
+Дорожки **Dispatch** на **Timeline** отмечают, когда инструкции были выданы. Начало полосы исполнения показывает, когда pipeline приступил к инструкции. Разница двух отметок показывает задержку между выдачей и стартом исполнения.
 
 `DispatchTime.DispatchTimeTick` и `ExecutedInstructions.ExecInstrTickStart` связываются по `ExecInstrId`. В trace связь помечена как `Dispatch time`.
 
-![Момент выдачи VF на дорожке dispatch](screenshots/07-instruction-dispatch.png)
+Пример — [Elementwise AXPY](REPORTS.md#axpy) · [скриншот выдачи инструкции](screenshots/07-instruction-dispatch.png).
 
 ### 8. Instruction Cache Events
 
-AXPY (`axpy.npu-rep`) → **Timeline** → `AIV0_ICACHE_EVENTS`. В `ICACHE_READ` видны обращения, включая `ICACHE_MISS`. На соседней дорожке видны интервалы refill. У маркера можно посмотреть тип, PC и размер в байтах. Для выбранного промаха около 0,452 мкс размер запроса равен `0x10` байт.
+Дорожки **ICache Events** на **Timeline** показывают обращения к кэшу инструкций, в том числе `ICACHE_MISS`, и интервалы его заполнения. По маркеру можно посмотреть момент обращения, тип события, PC и размер запроса в байтах. По интервалу refill можно оценить время заполнения.
 
-События чтения лежат в `ICacheEvents`; интервалы заполнения — в `ICacheRefillEvents`. `ICacheStartingPCs` содержит стартовые адреса.
+События чтения хранятся в `ICacheEvents`, интервалы заполнения — в `ICacheRefillEvents`, стартовые адреса — в `ICacheStartingPCs`.
 
-![ICache miss в AXPY](screenshots/08-instruction-cache.png)
+Пример — [Elementwise AXPY](REPORTS.md#axpy) · [скриншот ICache miss](screenshots/08-instruction-cache.png).
 
 ### 9. MTE & Memory Utilization
 
-AXPY (`axpy.npu-rep`) → **Report statistics**. В **Compute load analysis** MTE2 занимает 43,71%, MTE3 — 17,65%. Это доля времени активности соответствующего pipeline. В **Memory load analysis** значения GB/s на стрелках описывают пропускную способность конкретных направлений. При **Bandwidth per operator** GM → L2 и L2 → UB дают 39,66 GB/s, UB → L2 и L2 → GM — 19,83 GB/s. На Timeline есть отдельная дорожка `AIV0_UB_UTILIZATION` с выделенным объёмом UB во времени.
+В **Report statistics** раздел **Compute load analysis** показывает долю времени активности каждого MTE pipeline. В **Memory load analysis** топология показывает пропускную способность в GB/s для отдельных направлений передачи. При выборе **Bandwidth per operator** скорость усредняется за время оператора. Графики использования памяти на **Timeline** показывают объём выделенной памяти во времени.
 
-MTE использует `PipesUtilization` и `PipeUtilizationHist`. Для топологии экспортируется `ArchDiagramMetrics`, данные об объёмах DMA лежат в `DmaMovProcessedBytes`. График выделения памяти использует `MemoryUtilizationStates` с временем, типом памяти и объёмом в байтах.
+Для активности MTE используются `PipesUtilization` и `PipeUtilizationHist`, для топологии — `ArchDiagramMetrics`, для размеров DMA передач — `DmaMovProcessedBytes`. График использования памяти использует `MemoryUtilizationStates` с временем, типом памяти и объёмом в байтах.
 
-![MTE и направления движения данных в AXPY](screenshots/09-mte-memory.png)
+Пример — [Elementwise AXPY](REPORTS.md#axpy) · [скриншот MTE и топологии памяти](screenshots/09-mte-memory.png).
 
 ### 10. Instruction Queue Utilization
 
-AXPY (`axpy.npu-rep`) → **Timeline** → `AIV0_PUSHQ_ISSUE_QUEUE_UTILIZATION` и `AIV0_PUSHQ_EXEC_QUEUE_UTILIZATION`. Высота ступени — количество инструкций в очереди. При выдаче инструкция попадает в issue, при старте переходит в exec, при завершении освобождает exec. На скриншоте глубина issue равна 1 после события в 3,675 мкс. Ненулевой участок exec начинается после старта VF около 4,924 мкс.
+Дорожки **Issue Queue Utilization** и **Exec Queue Utilization** на **Timeline** показывают глубину очередей по pipeline. Высота ступени — количество инструкций в очереди. При выдаче инструкция попадает в issue, при старте переходит в exec, при завершении освобождает exec. По форме графика можно увидеть, когда инструкции накапливаются или очередь опустошается.
 
-Состояния лежат в `IssueQueueUtilization` и `ExecQueueUtilization`, в обоих случаях `Util` — глубина очереди. Входы расчёта — `DispatchTime` и `ExecutedInstructions`.
+Состояния хранятся в `IssueQueueUtilization` и `ExecQueueUtilization`. Поле `Util` — глубина очереди. Входы расчёта — `DispatchTime` и `ExecutedInstructions`.
 
-![Очереди issue и exec для AIV0 PUSHQ](screenshots/10-instruction-queues.png)
+Пример — [Elementwise AXPY](REPORTS.md#axpy) · [скриншот очередей issue и exec](screenshots/10-instruction-queues.png).
 
 ## Performance hints
 
-Откройте **Report statistics** → **Performance analysis**. Таблица показывает сообщение, строку исходника и адрес инструкции, если они доступны. Общие таблицы подсказок — `HintTypes`, `HintMessages` и `InstructionHints`, `SourceLineHints` или `KernelHints` по уровню привязки.
+Откройте **Report statistics** → **Performance analysis**. Таблица показывает сообщение, строку исходника и адрес инструкции, если они доступны. Общие данные хранятся в `HintTypes` и `HintMessages`. Привязка подсказки хранится в `InstructionHints`, `SourceLineHints` или `KernelHints`.
 
 ### 11. Inefficient Data Copy
 
-Reduce Sum (`reduce.npu-rep`) показывает **Inefficient memory copying detected** на PC `0x398`. По этому адресу `MOV_OUT_TO_UB_ALIGN_V2.b32` выполнена 78 раз со средним размером 1 000 байт. Правило отмечает серию как минимум из 16 выполнений, где средний объём больше нуля и не превосходит 1 024 байта, а вес по `RelTime` не ниже 0,5.
+Подсказка **Inefficient memory copying detected** отмечает частые небольшие копирования. Правило срабатывает на инструкции с не менее чем 16 выполнениями, средним объёмом больше нуля и не выше 1 024 байт и весом `RelTime` не ниже 0,5. Подсказка помогает найти участки, где стоит оценить, можно ли объединить мелкие переносы в более крупные.
 
 Подсказка хранится в `InstructionHints` под типом `mte_calls_hint`. Объём и повторения видны в `DmaMovProcessedBytes` и `AsmMetrics`.
 
-![Inefficient Data Copy для Reduce Sum](screenshots/11-inefficient-data-copy-hint.png)
+Пример — [Reduce Sum](REPORTS.md#reduce-sum) · [скриншот подсказки](screenshots/11-inefficient-data-copy-hint.png).
 
 ### 12. SIMD UB Bank Conflicts
 
-Gather/Scatter (`bank.npu-rep`) показывает **UB bank conflicts detected** со ссылкой на строку 33. Адреса с шагом 256 байт попадают в одну группу банков UB. При восьми активных lanes обычный Gather даёт 0 конфликтов, Gather с шагом — 7 конфликтов чтения, Scatter с шагом — 7 конфликтов записи. Эти счётчики отражают коллизии обращений к банкам за инструкцию.
+Подсказка **UB bank conflicts detected** указывает на обращения SIMD-инструкции, которые попадают в одну группу банков Unified Buffer и конкурируют за доступ. Счётчики чтения и записи показывают количество конфликтов на инструкцию. Привязка к строке исходника помогает найти схему адресации, которая вызывает коллизии.
 
-`SourceLineHints` хранит подсказку типа `shared_bank_conflicts`. Счётчики чтения и записи лежат в `UBBankConflicts`. Сырые адреса находятся в `SgUbRwAcesses`. Столбец **Cross-Instruction Bank Conflicts** на вкладке Source использует отдельный набор `UbBankConflictsCross`.
+`SourceLineHints` хранит подсказку типа `shared_bank_conflicts`. Счётчики чтения и записи лежат в `UBBankConflicts`, сырые адреса — в `SgUbRwAcesses`. Столбец **Cross-Instruction Bank Conflicts** на вкладке Source использует `UbBankConflictsCross`.
 
-![SIMD UB Bank Conflicts в Gather/Scatter](screenshots/12-bank-conflicts-hint.png)
+Пример — [Gather/Scatter](REPORTS.md#gatherscatter) · [скриншот подсказки](screenshots/12-bank-conflicts-hint.png).
 
 ### 13. Low SIMD Utilization
 
-AXPY с 16 активными lanes (`low_simd.npu-rep`) показывает **Low vector utilization detected (25.0%)** на PC `0x558`. FP32-инструкция использует 16 из 64 lanes. Правило отмечает заполнение ≤50% у инструкции с `RelTime` ≥0,5. Это заполнение вектора. IPC измеряет число инструкций за такт и диагностируется отдельно.
+Подсказка **Low vector utilization detected** отмечает инструкции, у которых работает только часть SIMD lanes. Правило срабатывает при заполнении ≤50% и `RelTime` ≥0,5. Процент показывает долю активных lanes, зависящую от маски и ширины вектора для типа данных. IPC отдельно измеряет число инструкций за такт.
 
 Входные данные лежат в `VectorUtilizations` и `AsmMetrics`. Подсказка хранится в `InstructionHints` под типом `vector_utilization_hint`.
 
-![Low SIMD Utilization 25%](screenshots/13-low-simd-utilization-hint.png)
+Пример — [AXPY с частичной маской SIMD](REPORTS.md#axpy-low-simd) · [скриншот подсказки](screenshots/13-low-simd-utilization-hint.png).

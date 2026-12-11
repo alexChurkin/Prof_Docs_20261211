@@ -33,4 +33,38 @@ Each case invokes `python3 -m npusim.main record <binary> -s Ascend950 -g -o <fr
 
 The runs executed sequentially. The [resource monitor](reproduce/limited_run.py) sampled aggregate RSS for the simulator and its descendants every 100 ms, pinned the process tree to two available CPUs, and stopped a run if RSS exceeded 6,144 MiB, available host memory dropped below 2,048 MiB, or elapsed time exceeded 420 seconds. The table gives the peak RSS for each run.
 
-The screenshots were taken after opening the corresponding files with **Open file…** in [Profiling Report](https://profiling-report.vercel.app/). To verify the [checksums](SHA256SUMS.txt), run `sha256sum -c SHA256SUMS.txt` from the directory containing this guide.
+To verify the [checksums](SHA256SUMS.txt), run `sha256sum -c SHA256SUMS.txt` from the directory containing this guide.
+
+## What the examples show
+
+The screenshots were taken on December 11, 2026, in the English UI. Load the named report with **Open file…**. For feature behavior and data sources, see [FEATURES.en.md](FEATURES.en.md).
+
+### AXPY
+
+Report `axpy.npu-rep`.
+
+- One group in Source shows 1,833 executions, 16,858 ticks, and a Relative Time score of 86%.
+- The SIMD/UB point on Roofline represents 39,000 operations and 234,240 bytes, or 0.1665 operations per byte at 0.0935 TOPS.
+- The SOL view displays Vector at 10% and Memory at 1%. These represent 10.12% Vector activity and a SIMD/UB ratio of 561.55 / 50,353.92 GB/s, or about 1.12%. The separate `SpeedOfLightData` table reports Cube at 0%, Vector at 7.57%, and Memory at 1.51%.
+- VF was dispatched at 3.675 µs and started executing at 4.924 µs. Issue queue depth reaches 1 after dispatch, and the exec queue becomes nonempty when VF starts. The selected ICache miss at about 0.452 µs shows a request size of `0x10` bytes.
+- Compute load analysis reports 43.71% activity for MTE2 and 17.65% for MTE3. In Memory load analysis, GM → L2 and L2 → UB show 39.66 GB/s. UB → L2 and L2 → GM show 19.83 GB/s.
+
+### FALite v12
+
+Report `falite.npu-rep`. Both utilization groups show AIC, AIV0, and AIV1. The first and last recorded AIC instructions bound the window from tick 3,787 through tick 11,595.
+
+### MatMul + LeakyReLU
+
+Report `mixed_sync_all.npu-rep`. The intra-core view shows Cube → FixP. Global barrier #11 has a FixP → Scalar event pair on Core 0 at 6.433 µs and 6.605 µs, about 172 ns apart. Core 16 has its own event pair for the same barrier. The endpoints of each exported FFTS edge have the same `CoreId`, so this example has no separate edge between cores 0 and 16. The captured `SET_INTRA_BLOCKI` and `WAIT_INTRA_BLOCKI` instructions lack `sync_id`, which prevented the analyzer from generating separate edges for them.
+
+### Reduce Sum
+
+Report `reduce.npu-rep`. Inefficient Data Copy points to `MOV_OUT_TO_UB_ALIGN_V2.b32` at PC `0x398`. It executed 78 times with an average copy size of 1,000 bytes.
+
+### Gather/Scatter
+
+Report `bank.npu-rep`. The SIMD UB Bank Conflicts hint points to source line 33. Addresses 256 bytes apart map to the same group of UB banks. With eight active lanes, the contiguous Gather yields zero conflicts, the strided Gather yields seven read conflicts, and the strided Scatter yields seven write conflicts.
+
+### AXPY Low SIMD
+
+Report `low_simd.npu-rep`. The Low SIMD Utilization hint reports 25.0% at PC `0x558`, where the FP32 instruction uses 16 of 64 lanes.
