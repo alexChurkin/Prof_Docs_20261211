@@ -1,0 +1,129 @@
+Resource guard: CPUs [0, 1], RSS limit 6144 MiB, available memory reserve 2048 MiB
+
+███╗   ██╗██████╗ ██╗   ██╗    ███████╗██╗███╗   ███╗    
+████╗  ██║██╔══██╗██║   ██║    ██╔════╝██║████╗ ████║    
+██╔██╗ ██║██████╔╝██║   ██║    ███████╗██║██╔████╔██║    
+██║╚██╗██║██╔═══╝ ██║   ██║    ╚════██║██║██║╚██╔╝██║    
+██║ ╚████║██║     ╚██████╔╝    ███████║██║██║ ╚═╝ ██║    
+╚═╝  ╚═══╝╚═╝      ╚═════╝     ╚══════╝╚═╝╚═╝     ╚═╝    
+                                                        
+    Star & fork us on GitCode.
+    └─ https://gitcode.com/cann/npu-simulator
+
+Notice: The cannsim command has been renamed to npusim and will be deprecated soon.
+Please use npusim instead.
+
+
+===============================================================================
+    AscendC Kernel Simulation Tool  -  Start (2026-12-11 13:41:10 +0300)
+===============================================================================
+[1/3] Preflight                OK  USER_APP=mixed_sync SoC=Ascend950 cores=0-1
+[2/3] Paths resolved           OK
+[3/3] Simulation
+[2026-12-11 10:41:11] [INFO] Archived 1 AI Core object(s) under /tmp/npusim-features.UW3kYu/mixed_sync/npusim_20261211134110_mixed_sync/record/aicore_objects
+[2026-12-11 10:41:11] [INFO] Runtime dir ready: log_ca under /tmp/npusim-features.UW3kYu/mixed_sync/npusim_20261211134110_mixed_sync/record
+
+Reference benchmarks (lab baseline · 64c@2.8GHz · for reference only)
+[NOTE] CAMODEL runs on CPU — slower than real hardware
+[NOTE] CPU > 16 cores · Memory > 32GB
+
++--------------+-----------------------+----------------------------------+-----------------+
+|Operator type | Case name             | Parameters                       | Simulation time |
++--------------+-----------------------+----------------------------------+-----------------+
+|CV MIX        | FA                    | query, key, value shape: {256, 1 | 93.6s           |
+|              |                       | 128}                             |                 |
+|CV MIX        | FAG                   | query, key, value shape: {256, 1 | 130.0s          |
+|              |                       | 128}                             |                 |
+|CV MIX        | IFA                   | query shape:{1, 2, 1, 16}, key   | 63.0s           |
+|              |                       | value shape: {1, 2, 2, 16}       |                 |
+|CV MIX        | PFA                   | query shape:{1, 2, 1, 16}, key   | 58.4s           |
+|              |                       | value shape: {1, 2, 2, 16}       |                 |
+|CUBE          | Matmul(Non-Quantized) | M*N, N*K, M=16, N=32, K=16       | 30.7s           |
+|CUBE          | Matmul A8W8           | M*N, N*K, M=16, N=16, K=16       | 32.7s           |
+|CUBE          | Matmul A16W8          | M*N, N*K, M=16, N=32, K=16       | 40.9s           |
+|VECTOR        | Softmax(Regbase)      | batch_size:4, feature_dim:2      | 24.5s           |
++--------------+-----------------------+----------------------------------+-----------------+
+
+  What will run
+   cwd             /tmp/npusim-features.UW3kYu/mixed_sync
+   cmd             /tmp/npusim-features.UW3kYu/mixed_sync/mixed_sync
+   soc             Ascend950
+   python-env      /usr/bin/python3
+   launch-kind     binary
+   core-id         0-1
+   report          yes
+   timeout         4m
+[2026-12-11 10:41:11] [INFO] (cores=0-1, ai_cores=32)
+[2026-12-11 10:41:11] [INFO] Collection categories: instr,mem,ub,ccu,pmu,simd,simt,spr,icache,ddr
+[2026-12-11 10:41:11] [INFO] dlopen scope filter enabled: /tmp/npusim-features.UW3kYu/libdlopen_scope_filter.so
+[2026-12-11 10:41:11] [INFO] cannsim_helper enabled: /usr/local/Ascend/20261209000325022/cann-9.3.0/x86_64-linux/simulator/bin/libnpusim_helper.so
+
+[npusim 00:00.1] [phase] phase → driver init
+[npusim 00:00.1] [user] » soc version: Ascend950PR
+[npusim 00:00.1] [user] » [camodel_config] Using config from env: /tmp/npusim-features.UW3kYu/camodel.json
+[npusim 00:00.1] [user] » [camodel_config] Alias: sysconf -> soc_mp.cfg
+[npusim 00:00.1] [user] » [camodel_config] Loaded config from: /tmp/npusim-features.UW3kYu/camodel.json (1 sections)
+[npusim 00:00.1] [user] » [camodel_config] Override esl_top_thread_cnt = 2 (in soc_mp.cfg)
+[npusim 00:01.1] [phase] phase → loading model files
+[npusim 00:01.1] [info] ddr: lpddr5 1900 Mbps, 1 Channels, 1 Ranks, Gbuf false, IECC false
+[npusim 00:01.5] [phase] phase → core init (die 0)
+[npusim 00:01.5] [phase] phase → stars scheduler config
+[npusim 00:01.6] [phase] phase → core build (die 0)
+[npusim 00:02.0] [phase] phase → smmu page build
+[npusim 00:02.0] [info] smmu page build done
+[npusim 00:02.0] [phase] phase → sim start
+[npusim 00:02.0] [info] die 0 created
+[npusim 00:03.9] [info] smmu page build done
+[npusim 00:03.9] [info] die 1 created
+[npusim 00:04.2] [info] die 2 created
+[npusim 00:04.4] [info] die 3 created
+[npusim 00:04.4] [phase] phase → SoC ready, awaiting tasks
+[npusim 00:05.6] [phase] phase → task dispatching
+[npusim 00:05.6] [info] hardware sim finished: 3.61s (die 0)
+[npusim 00:06.4] [info] hardware sim finished: 2.28s (die 1)
+[npusim 00:06.4] [info] hardware sim finished: 2.52s (die 2)
+[npusim 00:30.1] [heartbeat] signal=alive + host busy phase=task_dispatch pgid=128 processes=1 threads=72 cpu_cores=2.0 resident=5.20G log_lines=261 timeout_left=03:29.9
+[npusim 01:00.2] [heartbeat] signal=alive + host busy phase=task_dispatch pgid=128 processes=1 threads=74 cpu_cores=2.0 resident=5.24G log_lines=262 timeout_left=02:59.8
+[npusim 01:30.3] [heartbeat] signal=alive + host busy phase=task_dispatch pgid=128 processes=1 threads=74 cpu_cores=2.0 resident=5.25G log_lines=262 timeout_left=02:29.7
+[npusim 01:32.8] [phase] phase → task 0 done
+[npusim 01:38.1] [user] » Parallel Simulation: All threads are joined.
+[npusim 01:38.1] [phase] phase → model stopped
+[2026-12-11 10:42:50] [INFO] USER_APP executed successfully in 99.02s
+────────────────────────────────────────────────────────────────────────
+Simulation SUCCESS  ·  run time 99.0s  ·  hardware sim 3.61s / 2.28s / 2.52s
+
+Artifacts
+  archive   /tmp/npusim-features.UW3kYu/mixed_sync/npusim_20261211134110_mixed_sync
+  log       /tmp/npusim-features.UW3kYu/mixed_sync/npusim_20261211134110_mixed_sync/npusim.log
+
+Next
+  $ npusim report -e /tmp/npusim-features.UW3kYu/mixed_sync/npusim_20261211134110_mixed_sync
+────────────────────────────────────────────────────────────────────────
+
+╔════════════════════════════════════════════════════════════════════════╗
+║ (Report) NPU SIM auto generate report...                               ║
+╚════════════════════════════════════════════════════════════════════════╝
+[2026-12-11 10:42:50] [INFO] Detected cannsim_helper DB analysis mode.
+[2026-12-11 10:42:50] [INFO] Generating performance report...
+[2026-12-11 10:42:50] [INFO] Found cannsim_helper DB input: /tmp/npusim-features.UW3kYu/mixed_sync/npusim_20261211134110_mixed_sync/record
+[2026-12-11 10:42:50] [INFO] Running ProfRunner module...
+[2026-12-11 10:42:50] [INFO] Processing 1 contract DB file(s).
+[2026-12-11 10:42:50] [INFO] AI Core object resolved for 'KernelMatmul': /tmp/npusim-features.UW3kYu/mixed_sync/npusim_20261211134110_mixed_sync/record/aicore_objects/device_0000.o (entry _Z15mmad_vec_customILj512ELj128ELj128ELj256ELj128ELj128ELj256ELj128ELj128EEvPhS0_S0_, ELF PC 0x0)
+[2026-12-11 10:42:50] [INFO] Report generation completed successfully.
+[2026-12-11 10:42:51] [INFO] Collected 5 report JSON(s) from 0000_KernelMatmul_reports
+[2026-12-11 10:42:51] [INFO] Packed 0000_KernelMatmul.npu-rep (6046530 bytes)
+[2026-12-11 10:42:51] [INFO] npu-rep export completed for 1 DB file(s)
+[2026-12-11 10:42:51] [INFO] Reorganized reports by core in 0000_KernelMatmul_reports: core_0 (1 files)
+[2026-12-11 10:42:51] [INFO] AI Core object resolved for 'KernelMatmul': /tmp/npusim-features.UW3kYu/mixed_sync/npusim_20261211134110_mixed_sync/record/aicore_objects/device_0000.o (entry _Z15mmad_vec_customILj512ELj128ELj128ELj256ELj128ELj128ELj256ELj128ELj128EEvPhS0_S0_, ELF PC 0x0)
+[2026-12-11 10:42:52] [INFO] sync_instruction_detection: 7 violation(s) -> /tmp/npusim-features.UW3kYu/mixed_sync/npusim_20261211134110_mixed_sync/report/sync_instruction_detection_report.txt
+[2026-12-11 10:42:53] [INFO] data_race_detection: 547 violation(s) -> /tmp/npusim-features.UW3kYu/mixed_sync/npusim_20261211134110_mixed_sync/report/data_race_detection_report.txt
+╔════════════════════════════════════════════════════════════════════════╗
+║ (Report) NPU SIM auto generate report succeeded!                       ║
+╚════════════════════════════════════════════════════════════════════════╝
+Report saved at:
+ └─/tmp/npusim-features.UW3kYu/mixed_sync/npusim_20261211134110_mixed_sync/report
+Resource guard: peak aggregate RSS 5394 MiB
+golden_data :  [ 52.     123.      14.     ...  -0.5063 471.     392.    ]
+output :  [ 52.     123.      14.     ...  -0.5063 471.     392.    ]
+error ratio: 0.0000, tolerance: 0.0001
+test pass!

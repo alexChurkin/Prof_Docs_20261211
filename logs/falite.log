@@ -1,0 +1,162 @@
+Resource guard: CPUs [0, 1], RSS limit 6144 MiB, available memory reserve 2048 MiB
+
+███╗   ██╗██████╗ ██╗   ██╗    ███████╗██╗███╗   ███╗    
+████╗  ██║██╔══██╗██║   ██║    ██╔════╝██║████╗ ████║    
+██╔██╗ ██║██████╔╝██║   ██║    ███████╗██║██╔████╔██║    
+██║╚██╗██║██╔═══╝ ██║   ██║    ╚════██║██║██║╚██╔╝██║    
+██║ ╚████║██║     ╚██████╔╝    ███████║██║██║ ╚═╝ ██║    
+╚═╝  ╚═══╝╚═╝      ╚═════╝     ╚══════╝╚═╝╚═╝     ╚═╝    
+                                                        
+    Star & fork us on GitCode.
+    └─ https://gitcode.com/cann/npu-simulator
+
+Notice: The cannsim command has been renamed to npusim and will be deprecated soon.
+Please use npusim instead.
+
+
+===============================================================================
+    AscendC Kernel Simulation Tool  -  Start (2026-12-11 13:36:55 +0300)
+===============================================================================
+[1/3] Preflight                OK  USER_APP=falite SoC=Ascend950 cores=0-1
+[2/3] Paths resolved           OK
+[3/3] Simulation
+[2026-12-11 10:36:56] [INFO] Archived 1 AI Core object(s) under /tmp/npusim-features.3Ua9bf/falite/npusim_20261211133655_falite/record/aicore_objects
+[2026-12-11 10:36:56] [INFO] Runtime dir ready: log_ca under /tmp/npusim-features.3Ua9bf/falite/npusim_20261211133655_falite/record
+
+Reference benchmarks (lab baseline · 64c@2.8GHz · for reference only)
+[NOTE] CAMODEL runs on CPU — slower than real hardware
+[NOTE] CPU > 16 cores · Memory > 32GB
+
++--------------+-----------------------+----------------------------------+-----------------+
+|Operator type | Case name             | Parameters                       | Simulation time |
++--------------+-----------------------+----------------------------------+-----------------+
+|CV MIX        | FA                    | query, key, value shape: {256, 1 | 93.6s           |
+|              |                       | 128}                             |                 |
+|CV MIX        | FAG                   | query, key, value shape: {256, 1 | 130.0s          |
+|              |                       | 128}                             |                 |
+|CV MIX        | IFA                   | query shape:{1, 2, 1, 16}, key   | 63.0s           |
+|              |                       | value shape: {1, 2, 2, 16}       |                 |
+|CV MIX        | PFA                   | query shape:{1, 2, 1, 16}, key   | 58.4s           |
+|              |                       | value shape: {1, 2, 2, 16}       |                 |
+|CUBE          | Matmul(Non-Quantized) | M*N, N*K, M=16, N=32, K=16       | 30.7s           |
+|CUBE          | Matmul A8W8           | M*N, N*K, M=16, N=16, K=16       | 32.7s           |
+|CUBE          | Matmul A16W8          | M*N, N*K, M=16, N=32, K=16       | 40.9s           |
+|VECTOR        | Softmax(Regbase)      | batch_size:4, feature_dim:2      | 24.5s           |
++--------------+-----------------------+----------------------------------+-----------------+
+
+  What will run
+   cwd             /tmp/npusim-features.3Ua9bf/falite
+   cmd             /tmp/npusim-features.3Ua9bf/falite/falite --size 1 1 256
+   soc             Ascend950
+   python-env      /usr/bin/python3
+   launch-kind     binary
+   core-id         0-1
+   user-opt        --size 1 1 256
+   report          yes
+   timeout         4m
+[2026-12-11 10:36:56] [INFO] (cores=0-1, ai_cores=32)
+[2026-12-11 10:36:56] [INFO] Collection categories: instr,mem,ub,ccu,pmu,simd,simt,spr,icache,ddr
+[2026-12-11 10:36:56] [INFO] dlopen scope filter enabled: /tmp/npusim-features.3Ua9bf/libdlopen_scope_filter.so
+[2026-12-11 10:36:56] [INFO] cannsim_helper enabled: /usr/local/Ascend/20261209000325022/cann-9.3.0/x86_64-linux/simulator/bin/libnpusim_helper.so
+
+[npusim 00:00.1] [user] » gendata: B=1 N=1 S=256 D=128 seed=1796985416327560455 -> {q,k,v}.bin (bf16/ml_dtypes, 65536 bytes each) 0.002s
+[npusim 00:00.1] [phase] phase → driver init
+[npusim 00:00.1] [user] » falite: exe 目录=/tmp/npusim-features.3Ua9bf/falite
+[npusim 00:00.1] [user] » falite: 重建数据目录 /tmp/npusim-features.3Ua9bf/falite/data
+[npusim 00:00.1] [user] » $ rm -rf '/tmp/npusim-features.3Ua9bf/falite/data'
+[npusim 00:00.1] [user] » $ mkdir -p '/tmp/npusim-features.3Ua9bf/falite/data'
+[npusim 00:00.1] [user] » falite: 生成输入数据
+[npusim 00:00.1] [user] » $ python3 '/tmp/npusim-features.3Ua9bf/falite/flash_attn_lite_gendata.py' '/tmp/npusim-features.3Ua9bf/falite/data' 1 1 256 128
+[npusim 00:00.1] [user] » falite: 读入 Q/K/V，每个 65536 bytes (32768 ele)
+[npusim 00:00.1] [user] » soc version: Ascend950PR
+[npusim 00:00.1] [user] » [camodel_config] Using config from env: /tmp/npusim-features.3Ua9bf/camodel.json
+[npusim 00:00.1] [user] » [camodel_config] Alias: sysconf -> soc_mp.cfg
+[npusim 00:00.1] [user] » [camodel_config] Loaded config from: /tmp/npusim-features.3Ua9bf/camodel.json (1 sections)
+[npusim 00:00.1] [user] » [camodel_config] Override esl_top_thread_cnt = 2 (in soc_mp.cfg)
+[npusim 00:01.1] [phase] phase → loading model files
+[npusim 00:01.2] [info] ddr: lpddr5 1900 Mbps, 1 Channels, 1 Ranks, Gbuf false, IECC false
+[npusim 00:01.6] [phase] phase → core init (die 0)
+[npusim 00:01.6] [phase] phase → stars scheduler config
+[npusim 00:01.6] [phase] phase → core build (die 0)
+[npusim 00:02.1] [phase] phase → smmu page build
+[npusim 00:02.1] [info] smmu page build done
+[npusim 00:02.1] [phase] phase → sim start
+[npusim 00:02.1] [info] die 0 created
+[npusim 00:04.0] [info] smmu page build done
+[npusim 00:04.0] [info] die 1 created
+[npusim 00:04.3] [info] die 2 created
+[npusim 00:04.5] [info] die 3 created
+[npusim 00:04.5] [phase] phase → SoC ready, awaiting tasks
+[npusim 00:05.8] [user] » falite: 请求启动 kernel，AIC 核数=32，scale=0.0883883
+[npusim 00:05.8] [phase] phase → task dispatching
+[npusim 00:05.8] [info] hardware sim finished: 3.67s (die 0)
+[npusim 00:06.6] [info] hardware sim finished: 2.37s (die 1)
+[npusim 00:06.6] [info] hardware sim finished: 2.61s (die 2)
+[npusim 00:30.1] [heartbeat] signal=alive + host busy phase=task_dispatch pgid=1670 processes=1 threads=72 cpu_cores=2.0 resident=5.20G log_lines=271 timeout_left=03:29.9
+[npusim 01:00.2] [heartbeat] signal=alive + recent logs phase=task_dispatch pgid=1670 processes=1 threads=72 cpu_cores=1.9 resident=5.24G log_lines=272 timeout_left=02:59.8
+[npusim 01:30.3] [heartbeat] signal=alive + host busy phase=task_dispatch pgid=1670 processes=1 threads=74 cpu_cores=2.0 resident=5.26G log_lines=272 timeout_left=02:29.7
+[npusim 01:54.9] [phase] phase → task 0 done
+[npusim 01:55.0] [user] » falite: kernel 执行完成，回读 O (32768 ele)
+[npusim 01:55.0] [user] » Parallel Simulation: All threads are joined.
+[npusim 01:55.0] [phase] phase → model stopped
+[npusim 01:55.9] [user] » verify: 警告 torch 不可用（ModuleNotFoundError("No module named 'torch'")），用 numpy 回退
+[npusim 01:55.9] [user] » verify: backend=numpy
+[npusim 01:55.9] [user] » verify: causal_mask=true
+[npusim 01:55.9] [user] » verify: compare=mixed_fp32_golden (rtol=0.004 atol=0.004)
+[npusim 01:55.9] [user] » verify: 读入 0.003s，Golden(Q@Kᵀ→softmax→P@V, causal=true, fp32/numpy) 0.001s -> golden_o.bin(FP32, 131072 bytes，B=1 N=1)
+[npusim 01:55.9] [user] » 比对：总元素=32768 失败=0 最大绝对误差=7.170200e-03 @idx=308(b=0, n=0, row=2, col=52) 最大相对误差=2.346623e+01（rtol=0.004 atol=0.004）
+[npusim 01:55.9] [user] » 前 4x4 O 元素（b=0, n=0）：
+[npusim 01:55.9] [user] » [  0,  0] npu=-7.714844e-02 golden=-7.714844e-02 abs= 0.000000e+00 OK
+[npusim 01:55.9] [user] » [  0,  1] npu= 2.011719e-01 golden= 2.011719e-01 abs= 0.000000e+00 OK
+[npusim 01:55.9] [user] » [  0,  2] npu=-9.179688e-01 golden=-9.179688e-01 abs= 0.000000e+00 OK
+[npusim 01:55.9] [user] » [  0,  3] npu=-6.640625e-01 golden=-6.640625e-01 abs= 0.000000e+00 OK
+[npusim 01:55.9] [user] » [  1,  0] npu= 6.015625e-01 golden= 6.027952e-01 abs= 1.232684e-03 OK
+[npusim 01:55.9] [user] » [  1,  1] npu=-3.984375e-01 golden=-3.987051e-01 abs= 2.676249e-04 OK
+[npusim 01:55.9] [user] » [  1,  2] npu=-7.968750e-01 golden=-7.951723e-01 abs= 1.702666e-03 OK
+[npusim 01:55.9] [user] » [  1,  3] npu=-7.890625e-01 golden=-7.901777e-01 abs= 1.115203e-03 OK
+[npusim 01:55.9] [user] » [  2,  0] npu= 6.054688e-01 golden= 6.044950e-01 abs= 9.737015e-04 OK
+[npusim 01:55.9] [user] » [  2,  1] npu= 1.351562e+00 golden= 1.347673e+00 abs= 3.889441e-03 OK
+[npusim 01:55.9] [user] » [  2,  2] npu=-1.039062e+00 golden=-1.040692e+00 abs= 1.629591e-03 OK
+[npusim 01:55.9] [user] » [  2,  3] npu=-2.187500e-01 golden=-2.190253e-01 abs= 2.753437e-04 OK
+[npusim 01:55.9] [user] » [  3,  0] npu=-1.085938e+00 golden=-1.089001e+00 abs= 3.063083e-03 OK
+[npusim 01:55.9] [user] » [  3,  1] npu=-1.328125e+00 golden=-1.331280e+00 abs= 3.154516e-03 OK
+[npusim 01:55.9] [user] » [  3,  2] npu= 2.968750e-01 golden= 2.968970e-01 abs= 2.199411e-05 OK
+[npusim 01:55.9] [user] » [  3,  3] npu= 1.062500e+00 golden= 1.062065e+00 abs= 4.347563e-04 OK
+[npusim 01:55.9] [user] » 比对成功 ✓（npuout 与 golden 在当前标准内）
+[npusim 01:55.9] [user] » 已落盘：/tmp/npusim-features.3Ua9bf/falite/data/npuout_o.bin (32768 ele)
+[npusim 01:55.9] [user] » $ FA_CAUSAL_MASK=1 python3 '/tmp/npusim-features.3Ua9bf/falite/flash_attn_lite_verify.py' '/tmp/npusim-features.3Ua9bf/falite/data' 1 1 256 128
+[2026-12-11 10:38:52] [INFO] USER_APP executed successfully in 116.07s
+────────────────────────────────────────────────────────────────────────
+Simulation SUCCESS  ·  run time 116.1s  ·  hardware sim 3.67s / 2.37s / 2.61s
+
+Artifacts
+  archive   /tmp/npusim-features.3Ua9bf/falite/npusim_20261211133655_falite
+  log       /tmp/npusim-features.3Ua9bf/falite/npusim_20261211133655_falite/npusim.log
+
+Next
+  $ npusim report -e /tmp/npusim-features.3Ua9bf/falite/npusim_20261211133655_falite
+────────────────────────────────────────────────────────────────────────
+
+╔════════════════════════════════════════════════════════════════════════╗
+║ (Report) NPU SIM auto generate report...                               ║
+╚════════════════════════════════════════════════════════════════════════╝
+[2026-12-11 10:38:52] [INFO] Detected cannsim_helper DB analysis mode.
+[2026-12-11 10:38:52] [INFO] Generating performance report...
+[2026-12-11 10:38:52] [INFO] Found cannsim_helper DB input: /tmp/npusim-features.3Ua9bf/falite/npusim_20261211133655_falite/record
+[2026-12-11 10:38:52] [INFO] Running ProfRunner module...
+[2026-12-11 10:38:52] [INFO] Processing 1 contract DB file(s).
+[2026-12-11 10:38:52] [INFO] AI Core object resolved for 'FALite::KernelProcessForAIV': /tmp/npusim-features.3Ua9bf/falite/npusim_20261211133655_falite/record/aicore_objects/device_0000.o (entry _Z17flash_attn_lite_kILb1EEvPhS0_S0_S0_N6FALite23FlashAttnLiteTilingDataE, ELF PC 0x0)
+[2026-12-11 10:38:53] [INFO] Report generation completed successfully.
+[2026-12-11 10:38:54] [INFO] Collected 5 report JSON(s) from 0000_FALite::KernelProcessForAIV_reports
+[2026-12-11 10:38:54] [INFO] Packed 0000_FALite__KernelProcessForAIV.npu-rep (12349857 bytes)
+[2026-12-11 10:38:54] [INFO] npu-rep export completed for 1 DB file(s)
+[2026-12-11 10:38:54] [INFO] Reorganized reports by core in 0000_FALite::KernelProcessForAIV_reports: core_0 (1 files)
+[2026-12-11 10:38:54] [INFO] AI Core object resolved for 'FALite::KernelProcessForAIV': /tmp/npusim-features.3Ua9bf/falite/npusim_20261211133655_falite/record/aicore_objects/device_0000.o (entry _Z17flash_attn_lite_kILb1EEvPhS0_S0_S0_N6FALite23FlashAttnLiteTilingDataE, ELF PC 0x0)
+[2026-12-11 10:39:00] [INFO] sync_instruction_detection: 5 violation(s) -> /tmp/npusim-features.3Ua9bf/falite/npusim_20261211133655_falite/report/sync_instruction_detection_report.txt
+[2026-12-11 10:39:01] [INFO] data_race_detection: 0 violation(s) -> /tmp/npusim-features.3Ua9bf/falite/npusim_20261211133655_falite/report/data_race_detection_report.txt
+╔════════════════════════════════════════════════════════════════════════╗
+║ (Report) NPU SIM auto generate report succeeded!                       ║
+╚════════════════════════════════════════════════════════════════════════╝
+Report saved at:
+ └─/tmp/npusim-features.3Ua9bf/falite/npusim_20261211133655_falite/report
+Resource guard: peak aggregate RSS 5417 MiB
