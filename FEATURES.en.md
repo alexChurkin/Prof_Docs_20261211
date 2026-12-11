@@ -1,6 +1,6 @@
 # NPUSim features in Profiling Report
 
-This guide explains what each [Profiling Report](https://profiling-report.vercel.app/) view shows, how to read its metrics, and where the data comes from. The links at the end of each section open a screenshot or identify the report used to demonstrate the feature. See also the [Russian guide](FEATURES.md).
+This guide explains what each [Profiling Report](https://profiling-report.vercel.app/) view shows, how to read its metrics, and where the data comes from. Each section ends with a screenshot and a link to the report used to demonstrate the feature. See also the [Russian guide](FEATURES.md).
 
 Table and view names refer to SQLite after analysis. The `.npu-rep` includes nonempty datasets as CSV files with the same names. Timeline events are exported to `core_*_tracing_report_*.json`. A bar shows an interval, a vertical marker shows an instantaneous event, and a step chart shows a counter over time.
 
@@ -14,7 +14,9 @@ Table and view names refer to SQLite after analysis. The `.npu-rep` includes non
 
 The base tables are `SourceFiles`, `SourceLines`, `SourceInstructions`, `DebugInfo`, and `ExecutedInstructions`. `SourceLineMetrics` and `AsmMetrics` provide aggregates. Additional columns use `VectorUtilizations`, `UbBankConflictsCross`, and SIMD stall sampling data.
 
-Example — [Elementwise AXPY](REPORTS.en.md#axpy) · [source and assembly screenshot](screenshots/01-source-assembly.png).
+Example — [Elementwise AXPY](REPORTS.en.md#axpy)
+
+![Source and assembly screenshot](screenshots/01-source-assembly.png)
 
 ### 2. Roofline
 
@@ -22,7 +24,9 @@ Example — [Elementwise AXPY](REPORTS.en.md#axpy) · [source and assembly scree
 
 `RooflinePoints` stores the measured points. `RooflineMetadata` contains clock and core coverage information. `RooflineComputePeaks` and `RooflineBandwidthPeaks` store the ceilings.
 
-Example — [Elementwise AXPY](REPORTS.en.md#axpy) · [Roofline screenshot](screenshots/02-roofline.png).
+Example — [Elementwise AXPY](REPORTS.en.md#axpy)
+
+![Roofline screenshot](screenshots/02-roofline.png)
 
 ### 3. Speed-of-Light
 
@@ -30,7 +34,9 @@ Example — [Elementwise AXPY](REPORTS.en.md#axpy) · [Roofline screenshot](scre
 
 NPUSim also exports `SpeedOfLightData`. That analyzer uses ideal cycles for the work done on Cube and Vector, and recorded DDR traffic relative to peak bandwidth for Memory. The two methods can yield different percentages for the same report.
 
-Example — [Elementwise AXPY](REPORTS.en.md#axpy) · [Speed of Light screenshot](screenshots/03-speed-of-light.png).
+Example — [Elementwise AXPY](REPORTS.en.md#axpy)
+
+![Speed of Light screenshot](screenshots/03-speed-of-light.png)
 
 ## Timeline tracks and analysis
 
@@ -40,7 +46,9 @@ The **AICore utilization** group in **Timeline** shows activity windows for AIC,
 
 The `AiCoreOccupancy` view derives the boundaries from `ExecutedInstructions` and uses `CoreTypes`. The UI also reads `aicore_utilization.json`.
 
-Example — [Flash Attention Lite v12](REPORTS.en.md#falite-v12) · [AICore utilization screenshot](screenshots/04-05-core-and-subcore-utilization.png).
+Example — [Flash Attention Lite v12](REPORTS.en.md#falite-v12)
+
+![AICore utilization screenshot](screenshots/04-05-core-and-subcore-utilization.png)
 
 ### 5. Sub-core Utilization
 
@@ -48,7 +56,9 @@ The **Sub-Core utilization** group in **Timeline** shows the fraction of tracked
 
 `UnitUtilization` stores `Tick`, `Util`, `CoreId`, and `CoreTypeId`. The calculation uses instruction start and end times from `ExecutedInstructions`.
 
-Example — [Flash Attention Lite v12](REPORTS.en.md#falite-v12) · [sub-core utilization screenshot](screenshots/04-05-core-and-subcore-utilization.png).
+Example — [Flash Attention Lite v12](REPORTS.en.md#falite-v12)
+
+![Sub-core utilization screenshot](screenshots/04-05-core-and-subcore-utilization.png)
 
 ### 6. Inter & Intra-core Pipe Dependencies
 
@@ -56,7 +66,11 @@ Dependency arrows in **Timeline** connect synchronization instructions and show 
 
 `PipeDependency` stores both endpoints under a shared `EventId`. `CategoryId` identifies the dependency type and `FlowEnd` marks the destination. Join to `ExecutedInstructions` on `ExecInstrId`.
 
-Example — [MatMul + LeakyReLU](REPORTS.en.md#matmul--leakyrelu) · [intra-core dependency](screenshots/06-intra-core-dependency.png) · [FFTS events](screenshots/06-pipe-dependencies.png).
+Example — [MatMul + LeakyReLU](REPORTS.en.md#matmul--leakyrelu)
+
+![Intra-core dependency](screenshots/06-intra-core-dependency.png)
+
+![FFTS events](screenshots/06-pipe-dependencies.png)
 
 ### 7. Instruction Dispatch Events
 
@@ -64,7 +78,9 @@ Example — [MatMul + LeakyReLU](REPORTS.en.md#matmul--leakyrelu) · [intra-core
 
 Join `DispatchTime.DispatchTimeTick` and `ExecutedInstructions.ExecInstrTickStart` via `ExecInstrId`. The trace labels the link `Dispatch time`.
 
-Example — [Elementwise AXPY](REPORTS.en.md#axpy) · [dispatch marker screenshot](screenshots/07-instruction-dispatch.png).
+Example — [Elementwise AXPY](REPORTS.en.md#axpy)
+
+![Dispatch marker screenshot](screenshots/07-instruction-dispatch.png)
 
 ### 8. Instruction Cache Events
 
@@ -72,7 +88,9 @@ Example — [Elementwise AXPY](REPORTS.en.md#axpy) · [dispatch marker screensho
 
 `ICacheEvents` stores read events. `ICacheRefillEvents` stores refill intervals. `ICacheStartingPCs` stores starting addresses.
 
-Example — [Elementwise AXPY](REPORTS.en.md#axpy) · [ICache miss screenshot](screenshots/08-instruction-cache.png).
+Example — [Elementwise AXPY](REPORTS.en.md#axpy)
+
+![ICache miss screenshot](screenshots/08-instruction-cache.png)
 
 ### 9. MTE & Memory Utilization
 
@@ -80,7 +98,9 @@ In **Report statistics**, **Compute load analysis** shows the share of the measu
 
 `PipesUtilization` and `PipeUtilizationHist` describe MTE activity. `ArchDiagramMetrics` provides topology metrics, and `DmaMovProcessedBytes` stores DMA transfer sizes. `MemoryUtilizationStates` provides the time, memory type, and allocated bytes for the timeline tracks.
 
-Example — [Elementwise AXPY](REPORTS.en.md#axpy) · [MTE and memory topology screenshot](screenshots/09-mte-memory.png).
+Example — [Elementwise AXPY](REPORTS.en.md#axpy)
+
+![MTE and memory topology screenshot](screenshots/09-mte-memory.png)
 
 ### 10. Instruction Queue Utilization
 
@@ -88,7 +108,9 @@ Example — [Elementwise AXPY](REPORTS.en.md#axpy) · [MTE and memory topology s
 
 `IssueQueueUtilization` and `ExecQueueUtilization` store queue depth in `Util`. Both derive from `DispatchTime` and `ExecutedInstructions`.
 
-Example — [Elementwise AXPY](REPORTS.en.md#axpy) · [issue and exec queue screenshot](screenshots/10-instruction-queues.png).
+Example — [Elementwise AXPY](REPORTS.en.md#axpy)
+
+![Issue and exec queue screenshot](screenshots/10-instruction-queues.png)
 
 ## Performance hints
 
@@ -100,7 +122,9 @@ Open **Report statistics** → **Performance analysis**. The table shows each hi
 
 `InstructionHints` stores the hint as `mte_calls_hint`. Transfer size and execution count are available in `DmaMovProcessedBytes` and `AsmMetrics`.
 
-Example — [Reduce Sum](REPORTS.en.md#reduce-sum) · [hint screenshot](screenshots/11-inefficient-data-copy-hint.png).
+Example — [Reduce Sum](REPORTS.en.md#reduce-sum)
+
+![Hint screenshot](screenshots/11-inefficient-data-copy-hint.png)
 
 ### 12. SIMD UB Bank Conflicts
 
@@ -108,7 +132,9 @@ Example — [Reduce Sum](REPORTS.en.md#reduce-sum) · [hint screenshot](screensh
 
 `SourceLineHints` stores the hint as `shared_bank_conflicts`. `UBBankConflicts` stores read and write counts, and `SgUbRwAcesses` stores raw addresses. The Source tab's **Cross-Instruction Bank Conflicts** column uses `UbBankConflictsCross`.
 
-Example — [Gather/Scatter](REPORTS.en.md#gatherscatter) · [hint screenshot](screenshots/12-bank-conflicts-hint.png).
+Example — [Gather/Scatter](REPORTS.en.md#gatherscatter)
+
+![Hint screenshot](screenshots/12-bank-conflicts-hint.png)
 
 ### 13. Low SIMD Utilization
 
@@ -116,4 +142,6 @@ Example — [Gather/Scatter](REPORTS.en.md#gatherscatter) · [hint screenshot](s
 
 `VectorUtilizations` and `AsmMetrics` supply the inputs. `InstructionHints` stores the hint as `vector_utilization_hint`.
 
-Example — [AXPY with a partial SIMD mask](REPORTS.en.md#axpy-low-simd) · [hint screenshot](screenshots/13-low-simd-utilization-hint.png).
+Example — [AXPY with a partial SIMD mask](REPORTS.en.md#axpy-low-simd)
+
+![Hint screenshot](screenshots/13-low-simd-utilization-hint.png)

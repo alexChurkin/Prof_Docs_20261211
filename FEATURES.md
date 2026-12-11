@@ -1,6 +1,6 @@
 # Возможности NPUSim в Profiling Report
 
-Руководство описывает, для чего нужны представления [Profiling Report](https://profiling-report.vercel.app/), как интерпретировать метрики и откуда берутся данные. По ссылкам в конце каждого раздела можно открыть скриншоты и найти соответствующий отчёт.
+Руководство описывает, для чего нужны представления [Profiling Report](https://profiling-report.vercel.app/), как интерпретировать метрики и откуда берутся данные. В конце каждого раздела показан скриншот и указан отчёт с примером.
 
 Названия таблиц и представлений относятся к SQLite после анализа. В `.npu-rep` непустые наборы экспортируются в одноимённые CSV, а события Timeline — в `core_*_tracing_report_*.json`. На Timeline полоса обозначает интервал, вертикальная отметка — момент события, ступенчатый график — состояние счётчика во времени.
 
@@ -14,7 +14,9 @@
 
 Данные хранятся в `SourceFiles`, `SourceLines`, `SourceInstructions`, `DebugInfo` и `ExecutedInstructions`. Агрегаты доступны в `SourceLineMetrics` и `AsmMetrics`. Дополнительные столбцы используют `VectorUtilizations`, `UbBankConflictsCross` и данные SIMD stall sampling.
 
-Пример — [Elementwise AXPY](REPORTS.md#axpy) · [скриншот Source и Assembly](screenshots/01-source-assembly.png).
+Пример — [Elementwise AXPY](REPORTS.md#axpy)
+
+![Скриншот Source и Assembly](screenshots/01-source-assembly.png)
 
 ### 2. Roofline
 
@@ -22,7 +24,9 @@
 
 Измеренные точки хранятся в `RooflinePoints`, частота и охват ядер — в `RooflineMetadata`, вычислительные и bandwidth-потолки — в `RooflineComputePeaks` и `RooflineBandwidthPeaks`.
 
-Пример — [Elementwise AXPY](REPORTS.md#axpy) · [скриншот Roofline](screenshots/02-roofline.png).
+Пример — [Elementwise AXPY](REPORTS.md#axpy)
+
+![Скриншот Roofline](screenshots/02-roofline.png)
 
 ### 3. Speed-of-Light
 
@@ -30,7 +34,9 @@
 
 NPUSim также экспортирует `SpeedOfLightData`. В ней Cube и Vector оцениваются по идеальному числу тактов для выполненной работы, а Memory — по собранным данным DDR и пиковому bandwidth. Разные методы расчёта могут давать разные проценты для одного отчёта.
 
-Пример — [Elementwise AXPY](REPORTS.md#axpy) · [скриншот Speed Of Light](screenshots/03-speed-of-light.png).
+Пример — [Elementwise AXPY](REPORTS.md#axpy)
+
+![Скриншот Speed Of Light](screenshots/03-speed-of-light.png)
 
 ## Дорожки и анализ Timeline
 
@@ -40,7 +46,9 @@ NPUSim также экспортирует `SpeedOfLightData`. В ней Cube и
 
 Представление `AiCoreOccupancy` берёт границы из `ExecutedInstructions` и использует справочник `CoreTypes`. UI также читает `aicore_utilization.json`.
 
-Пример — [Flash Attention Lite v12](REPORTS.md#falite-v12) · [скриншот AICore utilization](screenshots/04-05-core-and-subcore-utilization.png).
+Пример — [Flash Attention Lite v12](REPORTS.md#falite-v12)
+
+![Скриншот AICore utilization](screenshots/04-05-core-and-subcore-utilization.png)
 
 ### 5. Sub-core Utilization
 
@@ -48,7 +56,9 @@ NPUSim также экспортирует `SpeedOfLightData`. В ней Cube и
 
 Результат хранится в `UnitUtilization` (`Tick`, `Util`, `CoreId`, `CoreTypeId`). Расчёт использует начало и конец инструкций из `ExecutedInstructions`.
 
-Пример — [Flash Attention Lite v12](REPORTS.md#falite-v12) · [скриншот Sub-Core utilization](screenshots/04-05-core-and-subcore-utilization.png).
+Пример — [Flash Attention Lite v12](REPORTS.md#falite-v12)
+
+![Скриншот Sub-Core utilization](screenshots/04-05-core-and-subcore-utilization.png)
 
 ### 6. Inter & Intra-core Pipe Dependencies
 
@@ -56,7 +66,11 @@ NPUSim также экспортирует `SpeedOfLightData`. В ней Cube и
 
 Оба конца лежат в `PipeDependency` с общим `EventId`. `CategoryId` задаёт тип связи, а `FlowEnd` отмечает конец. Строки связываются с `ExecutedInstructions` по `ExecInstrId`.
 
-Пример — [MatMul + LeakyReLU](REPORTS.md#matmul--leakyrelu) · [внутриядерная связь](screenshots/06-intra-core-dependency.png) · [события FFTS](screenshots/06-pipe-dependencies.png).
+Пример — [MatMul + LeakyReLU](REPORTS.md#matmul--leakyrelu)
+
+![Внутриядерная связь](screenshots/06-intra-core-dependency.png)
+
+![События FFTS](screenshots/06-pipe-dependencies.png)
 
 ### 7. Instruction Dispatch Events
 
@@ -64,7 +78,9 @@ NPUSim также экспортирует `SpeedOfLightData`. В ней Cube и
 
 `DispatchTime.DispatchTimeTick` и `ExecutedInstructions.ExecInstrTickStart` связываются по `ExecInstrId`. В trace связь помечена как `Dispatch time`.
 
-Пример — [Elementwise AXPY](REPORTS.md#axpy) · [скриншот выдачи инструкции](screenshots/07-instruction-dispatch.png).
+Пример — [Elementwise AXPY](REPORTS.md#axpy)
+
+![Скриншот выдачи инструкции](screenshots/07-instruction-dispatch.png)
 
 ### 8. Instruction Cache Events
 
@@ -72,7 +88,9 @@ NPUSim также экспортирует `SpeedOfLightData`. В ней Cube и
 
 События чтения хранятся в `ICacheEvents`, интервалы заполнения — в `ICacheRefillEvents`, стартовые адреса — в `ICacheStartingPCs`.
 
-Пример — [Elementwise AXPY](REPORTS.md#axpy) · [скриншот ICache miss](screenshots/08-instruction-cache.png).
+Пример — [Elementwise AXPY](REPORTS.md#axpy)
+
+![Скриншот ICache miss](screenshots/08-instruction-cache.png)
 
 ### 9. MTE & Memory Utilization
 
@@ -80,7 +98,9 @@ NPUSim также экспортирует `SpeedOfLightData`. В ней Cube и
 
 Для активности MTE используются `PipesUtilization` и `PipeUtilizationHist`, для топологии — `ArchDiagramMetrics`, для размеров DMA передач — `DmaMovProcessedBytes`. График использования памяти использует `MemoryUtilizationStates` с временем, типом памяти и объёмом в байтах.
 
-Пример — [Elementwise AXPY](REPORTS.md#axpy) · [скриншот MTE и топологии памяти](screenshots/09-mte-memory.png).
+Пример — [Elementwise AXPY](REPORTS.md#axpy)
+
+![Скриншот MTE и топологии памяти](screenshots/09-mte-memory.png)
 
 ### 10. Instruction Queue Utilization
 
@@ -88,7 +108,9 @@ NPUSim также экспортирует `SpeedOfLightData`. В ней Cube и
 
 Состояния хранятся в `IssueQueueUtilization` и `ExecQueueUtilization`. Поле `Util` — глубина очереди. Входы расчёта — `DispatchTime` и `ExecutedInstructions`.
 
-Пример — [Elementwise AXPY](REPORTS.md#axpy) · [скриншот очередей issue и exec](screenshots/10-instruction-queues.png).
+Пример — [Elementwise AXPY](REPORTS.md#axpy)
+
+![Скриншот очередей issue и exec](screenshots/10-instruction-queues.png)
 
 ## Performance hints
 
@@ -100,7 +122,9 @@ NPUSim также экспортирует `SpeedOfLightData`. В ней Cube и
 
 Подсказка хранится в `InstructionHints` под типом `mte_calls_hint`. Объём и повторения видны в `DmaMovProcessedBytes` и `AsmMetrics`.
 
-Пример — [Reduce Sum](REPORTS.md#reduce-sum) · [скриншот подсказки](screenshots/11-inefficient-data-copy-hint.png).
+Пример — [Reduce Sum](REPORTS.md#reduce-sum)
+
+![Скриншот подсказки](screenshots/11-inefficient-data-copy-hint.png)
 
 ### 12. SIMD UB Bank Conflicts
 
@@ -108,7 +132,9 @@ NPUSim также экспортирует `SpeedOfLightData`. В ней Cube и
 
 `SourceLineHints` хранит подсказку типа `shared_bank_conflicts`. Счётчики чтения и записи лежат в `UBBankConflicts`, сырые адреса — в `SgUbRwAcesses`. Столбец **Cross-Instruction Bank Conflicts** на вкладке Source использует `UbBankConflictsCross`.
 
-Пример — [Gather/Scatter](REPORTS.md#gatherscatter) · [скриншот подсказки](screenshots/12-bank-conflicts-hint.png).
+Пример — [Gather/Scatter](REPORTS.md#gatherscatter)
+
+![Скриншот подсказки](screenshots/12-bank-conflicts-hint.png)
 
 ### 13. Low SIMD Utilization
 
@@ -116,4 +142,6 @@ NPUSim также экспортирует `SpeedOfLightData`. В ней Cube и
 
 Входные данные лежат в `VectorUtilizations` и `AsmMetrics`. Подсказка хранится в `InstructionHints` под типом `vector_utilization_hint`.
 
-Пример — [AXPY с частичной маской SIMD](REPORTS.md#axpy-low-simd) · [скриншот подсказки](screenshots/13-low-simd-utilization-hint.png).
+Пример — [AXPY с частичной маской SIMD](REPORTS.md#axpy-low-simd)
+
+![Скриншот подсказки](screenshots/13-low-simd-utilization-hint.png)
